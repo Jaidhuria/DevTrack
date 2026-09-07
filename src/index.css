@@ -1,0 +1,468 @@
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap");
+
+:root {
+  --background: #08090b;
+  --foreground: #f4f4f5;
+
+  --card: #101114;
+  --card-foreground: #fafafa;
+
+  --input: #0c0d0f;
+
+  --border: #272a30;
+  --border-hover: #454a54;
+
+  --muted: #71717a;
+  --secondary: #a1a1aa;
+
+  --primary: #fafafa;
+  --primary-foreground: #050505;
+
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-soft: #38bdf81f;
+
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --info: #3b82f6;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  width: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+
+  font-family: "Geist", Arial, sans-serif;
+
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+  background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black, transparent 75%);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+.auth-layout {
+  min-height: 100dvh;
+  width: 100%;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+  background: radial-gradient(circle at 18% 30%, rgba(56, 189, 248, 0.08), transparent 32%), var(--background);
+}
+
+.auth-branding {
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+
+  padding: clamp(32px, 6vw, 96px);
+
+  border-right: 1px solid var(--border);
+}
+
+.auth-content {
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: clamp(24px, 5vw, 64px);
+}
+
+.auth-content-inner {
+  width: min(100%, 420px);
+}
+
+.branding {
+  width: min(100%, 560px);
+  min-height: min(620px, 78vh);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  animation: auth-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.branding-logo {
+  width: 260px;
+  display: block;
+}
+
+.branding-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.branding-text {
+  max-width: 500px;
+}
+
+.branding-eyebrow,
+.form-kicker {
+  color: var(--accent);
+  font-family: "Geist Mono", monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.branding-text h1 {
+  margin-top: 18px;
+  color: var(--foreground);
+  font-size: clamp(40px, 4.4vw, 68px);
+  line-height: 0.98;
+  font-weight: 600;
+  letter-spacing: -0.065em;
+}
+
+.branding-text > p:last-child {
+  max-width: 330px;
+  margin-top: 24px;
+  color: var(--secondary);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.branding-meta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-family: "Geist Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.8);
+}
+
+.mobile-branding-logo {
+  display: none;
+}
+.auth-form {
+  width: 100%;
+  max-width: 400px;
+  animation: auth-enter 700ms 100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-header {
+  margin-bottom: 32px;
+}
+
+.auth-header h2 {
+  margin-top: 12px;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+}
+
+.auth-header p {
+  margin-top: 8px;
+
+  color: var(--secondary);
+
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-field,
+.primary-button,
+.separator,
+.github-button,
+.auth-footer {
+  animation: none;
+}
+
+.form-field {
+  animation: form-item-in 450ms 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.form-field:nth-child(2) { animation-delay: 230ms; }
+.form-field:nth-child(3) { animation-delay: 280ms; }
+.form-field:nth-child(4) { animation-delay: 330ms; }
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-field label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.form-field input {
+  width: 100%;
+  height: 40px;
+
+  padding: 0 12px;
+
+  background: var(--input);
+  color: var(--foreground);
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+
+  outline: none;
+
+  font-size: 14px;
+
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.form-field input::placeholder {
+  color: var(--muted);
+}
+
+.form-field input:hover {
+  border-color: var(--border-hover);
+}
+
+.form-field input:focus {
+  border-color: var(--accent);
+
+  box-shadow:
+    0 0 0 3px var(--accent-soft);
+}
+
+.primary-button,
+.github-button {
+  min-height: 42px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  transition: transform 150ms ease, border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.primary-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--foreground);
+  color: var(--primary-foreground);
+}
+
+.primary-button:hover {
+  background: #d4d4d8;
+  box-shadow: 0 8px 28px rgba(255, 255, 255, 0.08);
+  transform: translateY(-1px);
+}
+
+.github-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-color: var(--border);
+  background: transparent;
+  color: var(--foreground);
+}
+
+.github-button:hover {
+  border-color: var(--border-hover);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.github-icon {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+}
+
+.text-button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  transition: color 150ms ease;
+}
+
+.text-button:hover { color: var(--accent-hover); }
+
+.separator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.separator::before,
+.separator::after {
+  height: 1px;
+  flex: 1;
+  content: "";
+  background: var(--border);
+}
+.auth-footer {
+  margin-top: 28px;
+
+  text-align: center;
+
+  color: var(--muted);
+
+  font-size: 13px;
+}
+
+.auth-footer a {
+  margin-left: 5px;
+
+  color: var(--foreground);
+  font-weight: 500;
+
+  transition: color 150ms ease;
+}
+
+.auth-footer a:hover {
+  color: var(--accent-hover);
+}
+
+@keyframes auth-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes form-item-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+  .auth-layout {
+    display: block;
+  }
+
+  .auth-branding {
+    display: none;
+  }
+
+  .auth-content {
+    position: relative;
+    min-height: 100dvh;
+    padding: 76px 20px 24px;
+  }
+
+  .mobile-branding-logo {
+    position: absolute;
+    top: 26px;
+    left: 20px;
+    display: block;
+    width: 188px;
+  }
+
+  .mobile-branding-logo img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .auth-content-inner {
+    width: min(100%, 420px);
+    padding-top: 12px;
+  }
+
+  body::before {
+    background-size: 32px 32px;
+  }
+}
+@media (max-width: 380px) {
+  .auth-content {
+    padding: 70px 16px 20px;
+  }
+
+  .mobile-branding-logo {
+    top: 22px;
+    left: 16px;
+    width: 166px;
+  }
+
+  .auth-header {
+    margin-bottom: 26px;
+  }
+
+  .auth-header h2 {
+    font-size: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
