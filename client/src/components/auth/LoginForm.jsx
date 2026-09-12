@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { validateEmail } from "../../schemas/authSchema";
-import { getGithubLoginUrl, loginUser } from "../../services/authService";
+import { getGithubLoginUrl, loginUser, resendLoginOtp, verifyLoginOtp } from "../../services/authService";
 
 const LoginForm = () => {
   const navigate = useNavigate();
@@ -12,6 +12,8 @@ const LoginForm = () => {
   const [passwordError, setPasswordError] = useState("");
   const [requestError, setRequestError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [awaitingOtp, setAwaitingOtp] = useState(false);
+  const [otp, setOtp] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -43,6 +45,21 @@ const LoginForm = () => {
 
     try {
       await loginUser({ email, password });
+      setAwaitingOtp(true);
+    } catch (error) {
+      setRequestError(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleOtpSubmit = async (event) => {
+    event.preventDefault();
+    setIsSubmitting(true);
+    setRequestError("");
+
+    try {
+      await verifyLoginOtp({ email, otp });
       navigate("/home");
     } catch (error) {
       setRequestError(error.message);
@@ -50,6 +67,44 @@ const LoginForm = () => {
       setIsSubmitting(false);
     }
   };
+
+  const handleResendOtp = async () => {
+    setIsSubmitting(true);
+    setRequestError("");
+
+    try {
+      await resendLoginOtp(email);
+      setRequestError("A new code was sent to your email.");
+    } catch (error) {
+      setRequestError(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (awaitingOtp) {
+    return (
+      <div className="auth-form">
+        <div className="auth-header">
+          <span className="form-kicker">One more step</span>
+          <h2>Check your email</h2>
+          <p>Enter the six-digit code sent to {email}.</p>
+        </div>
+
+        <form className="form" onSubmit={handleOtpSubmit}>
+          <div className="form-field">
+            <label htmlFor="login-otp">Verification code</label>
+            <input id="login-otp" name="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" value={otp} onChange={(event) => { setOtp(event.target.value.replace(/\D/g, "")); setRequestError(""); }} />
+          </div>
+          {requestError && <span className="form-error">{requestError}</span>}
+          <button type="submit" className="primary-button" disabled={isSubmitting || otp.length !== 6}>{isSubmitting ? "Verifying..." : "Verify and continue"}</button>
+        </form>
+
+        <button type="button" className="text-button otp-resend" onClick={handleResendOtp} disabled={isSubmitting}>Send a new code</button>
+        <button type="button" className="text-button otp-back" onClick={() => { setAwaitingOtp(false); setOtp(""); setRequestError(""); }}>Use a different account</button>
+      </div>
+    );
+  }
 
   return (
     <div className="auth-form">

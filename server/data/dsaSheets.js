@@ -1,0 +1,58 @@
+const dsaSheets = [
+  {
+    slug: "striver-a2z",
+    name: "Striver A2Z DSA Course/Sheet",
+    categories: ["complete-dsa"],
+    ranks: { "complete-dsa": 1 },
+    problemCount: 455,
+    platform: "takeUforward",
+    url: "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
+  },
+  {
+    slug: "love-babbar-450",
+    name: "Love Babbar 450",
+    categories: ["complete-dsa"],
+    ranks: { "complete-dsa": 2 },
+    problemCount: 450,
+    platform: "GitHub",
+    url: "https://www.geeksforgeeks.org/dsa/love-babbar-sheet/",
+  },
+  {
+    slug: "neetcode-150",
+    name: "NeetCode 150",
+    categories: ["complete-dsa", "placements-interviews"],
+    ranks: { "complete-dsa": 3, "placements-interviews": 2 },
+    problemCount: 150,
+    platform: "NeetCode",
+    url: "https://neetcode.io/roadmap",
+  },
+  {
+    slug: "striver-sde-sheet",
+    name: "Striver SDE Sheet",
+    categories: ["placements-interviews"],
+    ranks: { "placements-interviews": 1 },
+    problemCount: 191,
+    platform: "takeUforward",
+    url: "https://takeuforward.org/interviews/strivers-sde-sheet-top-coding-interview-problems/",
+  },
+  {
+    slug: "grind-75",
+    name: "Grind 75 / Blind 75",
+    categories: ["placements-interviews"],
+    ranks: { "placements-interviews": 3 },
+    problemCount: 75,
+    platform: "Grind 75",
+    url: "https://www.techinterviewhandbook.org/grind75/",
+  },
+  {
+    slug: "leetcode-top-interview-150",
+    name: "LeetCode Top Interview 150",
+    categories: ["placements-interviews"],
+    ranks: { "placements-interviews": 4 },
+    problemCount: 150,
+    platform: "LeetCode",
+    url: "https://leetcode.com/studyplan/top-interview-150/",
+  },
+];
+
+module.exports = dsaSheets;

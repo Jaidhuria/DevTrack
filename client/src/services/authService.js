@@ -19,6 +19,8 @@ const request = async (path, body) => {
 
 export const signupUser = (user) => request("/auth/signup", user);
 export const loginUser = (credentials) => request("/auth/login", credentials);
+export const verifyLoginOtp = (credentials) => request("/auth/login/verify", credentials);
+export const resendLoginOtp = (email) => request("/auth/login/resend", { email });
 
 export const getCurrentUser = async () => {
 	const response = await fetch(`${API_URL}/auth/me`, {

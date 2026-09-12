@@ -472,6 +472,19 @@ a {
   line-height: 1.4;
 }
 
+.otp-resend,
+.otp-back {
+  display: block;
+  width: 100%;
+  margin-top: 18px;
+  text-align: center;
+}
+
+.otp-back {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
 /* Authenticated workspace */
 .home-shell {
   min-height: 100dvh;

@@ -3,6 +3,7 @@ const bcrypt = require("bcryptjs");
 const mongoose = require("mongoose");
 const User = require("../models/User");
 const { createAuthToken } = require("../services/authService");
+const { sendLoginOtp } = require("../services/emailService");
 
 const setAuthCookie = (res, user) => {
   res.cookie("devtrack_token", createAuthToken(user), {
@@ -97,11 +98,17 @@ const login = async (req, res) => {
       return res.status(401).json({ message: "Invalid email or password" });
     }
 
-    setAuthCookie(res, user);
+    const otp = crypto.randomInt(100000, 1000000).toString();
+    user.loginOtpHash = crypto.createHash("sha256").update(otp).digest("hex");
+    user.loginOtpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
+    user.loginOtpAttempts = 0;
+    await user.save();
+    await sendLoginOtp(user.email, otp);
 
     return res.json({
-      message: "Login successful",
-      user: { id: user._id, name: user.name, email: user.email },
+      message: "Verification code sent",
+      requiresOtp: true,
+      email: user.email,
     });
   } catch (error) {
     console.error("Login error:", error);
@@ -207,9 +214,76 @@ const githubCallback = async (req, res) => {
   }
 };
 
+const verifyLoginOtp = async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+
+    if (!email || !/^\d{6}$/.test(otp || "")) {
+      return res.status(400).json({ message: "Enter the six-digit verification code" });
+    }
+
+    if (!ensureDatabaseConnection(res)) return;
+
+    const user = await User.findOne({ email });
+    if (!user || !user.loginOtpHash || !user.loginOtpExpiresAt || user.loginOtpExpiresAt < new Date()) {
+      return res.status(401).json({ message: "Code expired. Request a new code." });
+    }
+
+    if (user.loginOtpAttempts >= 5) {
+      return res.status(429).json({ message: "Too many attempts. Request a new code." });
+    }
+
+    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
+    if (otpHash !== user.loginOtpHash) {
+      user.loginOtpAttempts += 1;
+      await user.save();
+      return res.status(401).json({ message: "Incorrect verification code" });
+    }
+
+    user.loginOtpHash = undefined;
+    user.loginOtpExpiresAt = undefined;
+    user.loginOtpAttempts = 0;
+    await user.save();
+    setAuthCookie(res, user);
+
+    return res.json({
+      message: "Login successful",
+      user: { id: user._id, name: user.name, email: user.email },
+    });
+  } catch (error) {
+    console.error("OTP verification error:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+const resendLoginOtp = async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) return res.status(400).json({ message: "Email is required" });
+    if (!ensureDatabaseConnection(res)) return;
+
+    const user = await User.findOne({ email });
+    if (!user) return res.status(401).json({ message: "Invalid email or password" });
+
+    const otp = crypto.randomInt(100000, 1000000).toString();
+    user.loginOtpHash = crypto.createHash("sha256").update(otp).digest("hex");
+    user.loginOtpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
+    user.loginOtpAttempts = 0;
+    await user.save();
+    await sendLoginOtp(user.email, otp);
+
+    return res.json({ message: "A new verification code was sent" });
+  } catch (error) {
+    console.error("OTP resend error:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
 module.exports = {
   signup,
   login,
+  verifyLoginOtp,
+  resendLoginOtp,
   currentUser,
   logout,
   githubStart,

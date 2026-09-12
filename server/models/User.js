@@ -41,6 +41,13 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+
+    loginOtpHash: String,
+    loginOtpExpiresAt: Date,
+    loginOtpAttempts: {
+      type: Number,
+      default: 0,
+    },
   },
   {
     timestamps: true,
