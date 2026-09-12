@@ -63,4 +63,27 @@ const sendLoginOtp = async (email, otp) => {
   }
 };
 
-module.exports = { sendLoginOtp };
+const sendPasswordResetEmail = async (email, resetUrl) => {
+  const info = await getTransporter().sendMail({
+    from: process.env.SMTP_FROM || process.env.SMTP_USER || "DevTrack <no-reply@devtrack.local>",
+    to: email,
+    subject: "Reset your DevTrack password",
+    text: [
+      "Reset your DevTrack password",
+      "",
+      `Use this link to choose a new password: ${resetUrl}`,
+      "",
+      "This link expires in 60 minutes and can only be used once.",
+      "If you did not request a password reset, you can safely ignore this email.",
+      "",
+      "This is an automated message. Please do not reply.",
+    ].join("\n"),
+    html: `<p>Click <a href="${resetUrl}">here</a> to choose a new DevTrack password.</p><p>This link expires in 60 minutes and can only be used once.</p>`,
+  });
+
+  if (info.message && !process.env.SMTP_HOST) {
+    console.log(`Development password reset link for ${email}: ${resetUrl}`);
+  }
+};
+
+module.exports = { sendLoginOtp, sendPasswordResetEmail };

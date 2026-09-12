@@ -3,7 +3,7 @@ const bcrypt = require("bcryptjs");
 const mongoose = require("mongoose");
 const User = require("../models/User");
 const { createAuthToken } = require("../services/authService");
-const { sendLoginOtp } = require("../services/emailService");
+const { sendLoginOtp, sendPasswordResetEmail } = require("../services/emailService");
 
 const setAuthCookie = (res, user) => {
   res.cookie("devtrack_token", createAuthToken(user), {
@@ -279,6 +279,67 @@ const resendLoginOtp = async (req, res) => {
   }
 };
 
+const requestPasswordReset = async (req, res) => {
+  try {
+    const email = req.body.email?.trim().toLowerCase();
+    const genericResponse = {
+      message: "If an account exists for that email, a password reset link has been sent.",
+    };
+
+    if (!email) return res.status(400).json({ message: "Email is required" });
+    if (!ensureDatabaseConnection(res)) return;
+
+    const user = await User.findOne({ email });
+    if (!user) return res.json(genericResponse);
+
+    const resetToken = crypto.randomBytes(32).toString("hex");
+    user.passwordResetTokenHash = crypto.createHash("sha256").update(resetToken).digest("hex");
+    user.passwordResetExpiresAt = new Date(Date.now() + 60 * 60 * 1000);
+    await user.save();
+
+    const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+    await sendPasswordResetEmail(user.email, `${clientUrl}/reset-password?token=${resetToken}`);
+    return res.json(genericResponse);
+  } catch (error) {
+    console.error("Password reset request error:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+const resetPassword = async (req, res) => {
+  try {
+    const { token, password } = req.body;
+
+    if (!token || !password) {
+      return res.status(400).json({ message: "Reset token and new password are required" });
+    }
+    if (password.length < 8) {
+      return res.status(400).json({ message: "Password must be at least 8 characters" });
+    }
+    if (!ensureDatabaseConnection(res)) return;
+
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+    const user = await User.findOne({
+      passwordResetTokenHash: tokenHash,
+      passwordResetExpiresAt: { $gt: new Date() },
+    });
+
+    if (!user) {
+      return res.status(400).json({ message: "This reset link is invalid or has expired" });
+    }
+
+    user.password = await bcrypt.hash(password, 12);
+    user.passwordResetTokenHash = undefined;
+    user.passwordResetExpiresAt = undefined;
+    await user.save();
+
+    return res.json({ message: "Password updated successfully" });
+  } catch (error) {
+    console.error("Password reset error:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
 module.exports = {
   signup,
   login,
@@ -288,4 +349,6 @@ module.exports = {
   logout,
   githubStart,
   githubCallback,
+  requestPasswordReset,
+  resetPassword,
 };

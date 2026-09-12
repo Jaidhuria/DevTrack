@@ -151,6 +151,7 @@ const LoginForm = () => {
             <button
               type="button"
               className="text-button"
+              onClick={() => navigate("/forgot-password")}
             >
               Forgot password?
             </button>
