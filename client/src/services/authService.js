@@ -38,4 +38,20 @@ export const getCurrentUser = async () => {
 
 export const logoutUser = () => request("/auth/logout", {});
 
+export const updateProfile = async (profileData) => {
+	const response = await fetch(`${API_URL}/auth/profile`, {
+		method: "PUT",
+		headers: { "Content-Type": "application/json" },
+		credentials: "include",
+		body: JSON.stringify(profileData),
+	});
+
+	const data = await response.json();
+	if (!response.ok) {
+		throw new Error(data.message || "Failed to update profile");
+	}
+
+	return data;
+};
+
 export const getGithubLoginUrl = () => `${API_URL}/auth/github`;

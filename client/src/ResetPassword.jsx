@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { resetPassword } from "../services/authService";
+import { resetPassword } from "./services/authService";
 
 const ResetPassword = () => {
   const navigate = useNavigate();

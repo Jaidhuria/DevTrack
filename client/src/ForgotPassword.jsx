@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { requestPasswordReset } from "../services/authService";
-import { validateEmail } from "../schemas/authSchema";
+import { requestPasswordReset } from "./services/authService";
+import { validateEmail } from "./schemas/authSchema";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");

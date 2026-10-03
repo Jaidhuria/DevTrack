@@ -111,9 +111,9 @@ const LoginForm = () => {
       <div className="auth-header">
         <span className="form-kicker">Welcome back</span>
 
-        <h2>Welcome back</h2>
+        <h2>Sign in to DevTrack</h2>
 
-        <p>Sign in to continue to DevTrack.</p>
+        <p>Enter your credentials to continue.</p>
       </div>
 
       <form className="form" onSubmit={handleSubmit}>
