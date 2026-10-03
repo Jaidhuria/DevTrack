@@ -1,149 +1,29 @@
-import { getISTLiveInfo } from "../utils/istDate";
-
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 export const demoDashboard = {
-  ist: getISTLiveInfo(),
-  profiles: [
-    {
-      platform: "leetcode",
-      handle: "demo_coder",
-      status: "connected",
-      stats: {
-        handle: "demo_coder",
-        solved: 486,
-        easy: 142,
-        medium: 268,
-        hard: 76,
-        ranking: 34120,
-        contestRating: 1845,
-        attendedContests: 18,
-      },
-    },
-    {
-      platform: "codeforces",
-      handle: "demo_master",
-      status: "connected",
-      stats: {
-        handle: "demo_master",
-        rating: 1680,
-        maxRating: 1745,
-        rank: "expert",
-        maxRank: "expert",
-        solved: 312,
-        contestsCount: 24,
-        topTags: [
-          { tag: "implementation", count: 86 },
-          { tag: "math", count: 64 },
-          { tag: "dp", count: 52 },
-          { tag: "greedy", count: 43 },
-          { tag: "graphs", count: 38 },
-          { tag: "strings", count: 29 },
-        ],
-      },
-    },
-    {
-      platform: "atcoder",
-      handle: "demo_atc",
-      status: "connected",
-      stats: {
-        handle: "demo_atc",
-        rating: 1240,
-        highestRating: 1310,
-        contestsCount: 16,
-        solved: 180,
-      },
-    },
+  progress: [
+    { day: "Mar 04", solved: 12, applications: 1 },
+    { day: "Mar 07", solved: 18, applications: 2 },
+    { day: "Mar 10", solved: 24, applications: 2 },
+    { day: "Mar 13", solved: 31, applications: 3 },
+    { day: "Mar 16", solved: 38, applications: 5 },
+    { day: "Mar 19", solved: 43, applications: 6 },
+    { day: "Mar 22", solved: 51, applications: 8 },
   ],
-  metrics: {
-    totalSolved: 978,
-    connectedPlatforms: 3,
-    totalPlatforms: 3,
-    currentStreak: 7,
-    longestStreak: 21,
-    totalActiveDays: 142,
-    totalSubmissions: 1240,
-    todaySubmissions: 4,
-    thisMonthSubmissions: 38,
-  },
-  calendar: {},
-  recentSubmissions: [
-    {
-      id: "demo-1",
-      platform: "leetcode",
-      title: "Course Schedule II",
-      difficulty: "Medium",
-      status: "Accepted",
-      timestamp: Date.now() - 3600000 * 2,
-      url: "https://leetcode.com",
-    },
-    {
-      id: "demo-2",
-      platform: "codeforces",
-      title: "Array and Operations",
-      difficulty: "Rating 1300",
-      status: "Accepted",
-      timestamp: Date.now() - 3600000 * 6,
-      url: "https://codeforces.com",
-    },
-    {
-      id: "demo-3",
-      platform: "atcoder",
-      title: "abc320_c",
-      difficulty: "AC",
-      status: "Accepted",
-      timestamp: Date.now() - 3600000 * 28,
-      url: "https://atcoder.jp",
-    },
+  metrics: [
+    { label: "Problems solved", value: "51", change: "+18 this month", positive: true },
+    { label: "Applications", value: "08", change: "02 interviews" },
+    { label: "Resume versions", value: "03", change: "Latest · 2d ago" },
+    { label: "Focus streak", value: "12", suffix: " days", change: "Personal best", positive: true },
   ],
 };
 
-export const getDashboardData = async ({ forceSync = false } = {}) => {
+export const getDashboardData = async () => {
   try {
-    const url = forceSync ? `${API_URL}/dashboard?forceSync=true` : `${API_URL}/dashboard`;
-    const response = await fetch(url, {
-      credentials: "include",
-    });
+    const response = await fetch(`${API_URL}/dashboard`, { credentials: "include" });
     if (!response.ok) return demoDashboard;
-    const data = await response.json();
-    return data;
+    return { ...demoDashboard, ...(await response.json()) };
   } catch {
     return demoDashboard;
   }
-};
-
-export const updateProfiles = async (profiles) => {
-  const response = await fetch(`${API_URL}/dashboard/profiles`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    credentials: "include",
-    body: JSON.stringify({ profiles }),
-  });
-
-  if (!response.ok) {
-    const err = await response.json().catch(() => ({}));
-    throw new Error(err.message || "Failed to update profiles");
-  }
-
-  return response.json();
-};
-
-export const verifyHandle = async (platform, handle) => {
-  const response = await fetch(`${API_URL}/dashboard/verify-handle`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    credentials: "include",
-    body: JSON.stringify({ platform, handle }),
-  });
-
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(data.message || "Could not verify profile");
-  }
-
-  return data;
 };

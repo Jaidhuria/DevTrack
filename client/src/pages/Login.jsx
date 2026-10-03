@@ -1,5 +1,5 @@
-import AuthLayout from "./components/layouts/AuthLayout";
-import LoginForm from "./components/auth/LoginForm";
+import AuthLayout from "../components/layouts/AuthLayout";
+import LoginForm from "../components/auth/LoginForm";
 
 const Login = () => {
   return (
