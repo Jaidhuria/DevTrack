@@ -2,6 +2,7 @@ const express = require("express");
 const requireAuth = require("../middleware/authMiddleware");
 const {
 	currentUser,
+	updateUserProfile,
 	githubCallback,
 	githubStart,
 	login,
@@ -24,6 +25,7 @@ router.post("/password/reset", resetPassword);
 router.get("/github", githubStart);
 router.get("/github/callback", githubCallback);
 router.get("/me", requireAuth, currentUser);
+router.put("/profile", requireAuth, updateUserProfile);
 router.post("/logout", logout);
 
 module.exports = router;

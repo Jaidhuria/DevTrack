@@ -117,13 +117,61 @@ const login = async (req, res) => {
 };
 
 const currentUser = async (req, res) => {
-  const user = await User.findById(req.userId).select("name email provider avatar");
+  const user = await User.findById(req.userId).select(
+    "name email provider avatar headline bio college location targetGoal socialLinks codingProfiles createdAt lastSyncedAt"
+  );
 
   if (!user) {
     return res.status(401).json({ message: "User no longer exists" });
   }
 
   return res.json({ user });
+};
+
+const updateUserProfile = async (req, res) => {
+  try {
+    const { name, headline, bio, college, location, targetGoal, avatar, socialLinks } = req.body;
+
+    const updates = {};
+    if (name !== undefined) {
+      const trimmedName = String(name).trim();
+      if (trimmedName.length < 2 || trimmedName.length > 50) {
+        return res.status(400).json({ message: "Name must be between 2 and 50 characters" });
+      }
+      updates.name = trimmedName;
+    }
+
+    if (headline !== undefined) updates.headline = String(headline).trim().slice(0, 120);
+    if (bio !== undefined) updates.bio = String(bio).trim().slice(0, 300);
+    if (college !== undefined) updates.college = String(college).trim().slice(0, 120);
+    if (location !== undefined) updates.location = String(location).trim().slice(0, 80);
+    if (targetGoal !== undefined) updates.targetGoal = String(targetGoal).trim().slice(0, 120);
+    if (avatar !== undefined) updates.avatar = String(avatar).trim() || null;
+    if (socialLinks && typeof socialLinks === "object") {
+      updates.socialLinks = {
+        github: String(socialLinks.github || "").trim().slice(0, 200),
+        linkedin: String(socialLinks.linkedin || "").trim().slice(0, 200),
+        twitter: String(socialLinks.twitter || "").trim().slice(0, 200),
+        portfolio: String(socialLinks.portfolio || "").trim().slice(0, 200),
+      };
+    }
+
+    const user = await User.findByIdAndUpdate(req.userId, updates, {
+      new: true,
+      runValidators: true,
+    }).select(
+      "name email provider avatar headline bio college location targetGoal socialLinks codingProfiles createdAt lastSyncedAt"
+    );
+
+    if (!user) {
+      return res.status(401).json({ message: "User no longer exists" });
+    }
+
+    return res.json({ message: "Profile updated successfully", user });
+  } catch (error) {
+    console.error("Update profile error:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
 };
 
 const logout = (_req, res) => {
@@ -346,6 +394,7 @@ module.exports = {
   verifyLoginOtp,
   resendLoginOtp,
   currentUser,
+  updateUserProfile,
   logout,
   githubStart,
   githubCallback,
