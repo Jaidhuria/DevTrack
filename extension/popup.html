@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DevTrack Application Capture</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main>
+      <header class="header">
+        <strong>DevTrack</strong>
+        <span>APPLICATION CAPTURE</span>
+      </header>
+
+      <section id="pairing" class="panel hidden">
+        <h1>Connect to DevTrack</h1>
+        <p>Generate a pairing code in your DevTrack Applications dashboard, then enter it here. The code can only be used once.</p>
+        <label for="api-url">DevTrack API URL</label>
+        <input id="api-url" type="url" autocomplete="url" value="http://localhost:5000/api">
+        <label for="pairing-code">One-time pairing code</label>
+        <input id="pairing-code" type="text" autocomplete="off" placeholder="Paste code from DevTrack">
+        <button id="pair-button" class="primary">Pair extension</button>
+      </section>
+
+      <section id="capture" class="panel hidden">
+        <div class="page-summary">
+          <span class="eyebrow">CURRENT PAGE</span>
+          <p id="page-title"></p>
+        </div>
+        <label for="company">Company</label>
+        <input id="company" type="text" maxlength="120" placeholder="Company name" required>
+        <label for="role">Role applied for</label>
+        <input id="role" type="text" maxlength="160" placeholder="Job title" required>
+        <label for="job-url">Job post link</label>
+        <input id="job-url" type="url" maxlength="500" required>
+        <label for="resume">Resume selected on this page</label>
+        <select id="resume">
+          <option value="">Not specified</option>
+        </select>
+        <p id="resume-hint" class="hint">Only the filename is saved. The resume file is never uploaded.</p>
+        <label for="notes">Notes <span class="optional">optional</span></label>
+        <textarea id="notes" rows="2" maxlength="1000" placeholder="Anything to remember about this application"></textarea>
+        <button id="save-button" class="primary">Save application</button>
+        <button id="disconnect-button" class="text-button">Disconnect this extension</button>
+      </section>
+
+      <p id="message" class="message" role="status"></p>
+      <footer>Details are reviewed by you before anything is saved.</footer>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
